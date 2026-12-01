@@ -48,7 +48,7 @@
   position: absolute;
   inset: 0;
   /* Scrim lebih pekat: judul putih harus lolos 3:1 di atas foto paling terang. */
-  background: linear-gradient(transparent 28%, #28180ae6);
+  background: linear-gradient(transparent 28%, #7B542F);
   content: "";
 }
 .service-image h2 {
@@ -61,13 +61,13 @@
     serif;
 }
 .service-image--institution {
-  background-image: url("../assets/images/landing-page.jpg");
+  background-image: url("../assets/images/foto-magang.jpeg");
 }
 .service-image--workshop {
-  background-image: url("../assets/images/about-tefa.jpg");
+  background-image: url("../assets/images/layanan-kunjungan.jpg");
 }
 .service-image--education {
-  background-image: url("../assets/images/hero-roti.png");
+  background-image: url("../assets/images/catering.jpeg");
 }
 .service-content {
   padding: 24px;
