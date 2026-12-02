@@ -950,12 +950,7 @@ nav a[aria-current="page"] {
   }
 }
 
-/* Halaman sub tanpa header (koleksi & pemesanan layanan):
-   Halaman ini dibuka dari Produk & Pemesanan, jadi header penuh dilepas agar
-   tidak ada pintu keluar di tengah proses memilih produk. Yang tersisa:
-   tombol kembali (jalan pulang) dan keranjang mengapung (status keranjang). */
-/* Tombol kembali ke halaman induk (Produk & Pemesanan). Halaman sub ini
-   tidak memakai header penuh, jadi tombol ini jalan pulangnya. */
+/* Tombol kembali ke halaman induk (Produk & Pemesanan) pada halaman sub. */
 .back-link {
   display: inline-flex;
   align-items: center;

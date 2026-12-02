@@ -431,6 +431,15 @@ a.btn {
   align-items: center;
   text-decoration: none;
 }
+.popup-actions a.btn[hidden] {
+  display: none;
+}
+.collection-page .header-cart {
+  margin-left: auto;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
 .btn-outline {
   background: transparent;
   color: var(--brown);

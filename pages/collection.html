@@ -25,18 +25,34 @@
     <link rel="icon" href="../assets/images/favicon.svg" />
   </head>
   <body class="collection-page">
+    <header class="site-header">
+      <a class="brand" href="../index.html" aria-label="Rasa Karya beranda">
+        <span class="brand-mark">
+          <img src="../assets/images/tefa.png" alt="logo-tefa-bakery-polije">
+          <img src="../assets/images/mini-logo.svg" alt="logo-rasa-karya">
+        </span>
+        <span>
+          <b>Rasa Karya</b>
+          <small>TEFA BAKERY</small>
+        </span>
+      </a>
+      <button class="menu" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Buka menu">
+        Menu
+      </button>
+      <nav id="navigation" aria-label="Navigasi utama">
+        <a href="../index.html">Beranda</a>
+        <a href="about.html">Tentang Kami</a>
+        <a href="product.html" aria-current="page">Produk &amp; Pemesanan</a>
+        <a href="partnership.html#kontak-kami">Kontak Kami</a>
+      </nav>
+      <div class="header-actions">
+        <button type="button" class="cart header-cart" data-popup-open="popup-promo" aria-label="Keranjang belanja">
+          <span class="material-symbols-outlined" aria-hidden="true">shopping_cart</span>
+          <span id="cart-count">0</span>
+        </button>
+      </div>
+    </header>
     <main>
-      <button
-              type="button"
-              class="cart cart--floating"
-              data-popup-open="popup-promo"
-              aria-label="Keranjang belanja"
-            >
-              <span class="material-symbols-outlined" aria-hidden="true"
-                >shopping_cart</span
-              >
-              <span id="cart-count">0</span>
-            </button>
             <div
               class="popup-overlay"
               id="popup-promo"
@@ -68,7 +84,7 @@
                   <a
                     class="btn"
                     id="tombol-pesan"
-                    href="#"
+                    hidden
                     target="_blank"
                     rel="noopener"
                     >Pesan via WhatsApp</a
@@ -1012,17 +1028,14 @@
         <div>
           <b>Lokasi &amp; Kontak</b>
           <span>Jl. Tawang Mangu No. 68 , Politeknik Negeri Jember</span>
-          <a>+62 8233-3497-811</a>
+          <a href="tel:+6282333497811">+62 8233-3497-811</a>
         </div>
       </div>
       <div class="shell copyright">
         <span
           >&copy; 2026 Rasa Karya Artisan Bakery. Hak Cipta Dilindungi.</span
         >
-        <span
-          ><a href="#privasi">Kebijakan Privasi</a
-          ><a href="#syarat">Syarat Pemesanan</a></span
-        >
+        <span>Kebijakan Privasi dan Syarat Pemesanan segera hadir.</span>
       </div>
     </footer>
     <div id="toast" role="status" aria-live="polite"></div>

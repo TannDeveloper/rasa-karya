@@ -23,8 +23,40 @@ function handleFormSubmit(event) {
     setFormMessage(form, 'Periksa kembali kolom yang wajib diisi.', 'error');
     return;
   }
-  form.reset();
-  setFormMessage(form, 'Pengajuan sudah diterima. Tim Rasa Karya akan menghubungi Anda.', 'success');
+
+  if (!form.matches('.partner-form')) {
+    setFormMessage(form, 'Formulir ini belum terhubung ke sistem pengiriman.', 'error');
+    return;
+  }
+
+  const data = new FormData(form);
+  const pesan = [
+    'Halo, saya ingin mengajukan kerja sama dengan Rasa Karya.',
+    'Nama: ' + data.get('nama'),
+    'Nama Usaha / Brand: ' + data.get('brand'),
+    'Email: ' + data.get('email'),
+    'Nomor WhatsApp: ' + data.get('phone'),
+    'Pesan: ' + data.get('pesan')
+  ].join('\n');
+  const urlWhatsApp =
+    'https://wa.me/6282333497811?text=' + encodeURIComponent(pesan);
+  const jendelaWhatsApp = window.open(urlWhatsApp, '_blank');
+
+  if (!jendelaWhatsApp) {
+    setFormMessage(
+      form,
+      'WhatsApp tidak dapat dibuka. Izinkan pop-up di browser lalu coba lagi.',
+      'error'
+    );
+    return;
+  }
+
+  jendelaWhatsApp.opener = null;
+  setFormMessage(
+    form,
+    'WhatsApp terbuka dengan detail pengajuan. Tinjau pesan lalu tekan Kirim untuk mengirimnya.',
+    'success'
+  );
 }
 
 forms.forEach((form) => form.addEventListener('submit', handleFormSubmit));
@@ -50,7 +82,8 @@ function showToast(message) {
 // Setiap isi keranjang: { nama: "Roti Abon", harga: 7000, jumlah: 1 }.
 // Elemen pop up keranjang hanya ada di collection.html; di halaman lain
 // bernilai null dan kode yang menyentuh pop up otomatis dilewati.
-let daftarKeranjang = [];
+const KUNCI_KERANJANG = 'rasa-karya-keranjang';
+let daftarKeranjang = muatKeranjangTersimpan();
 const popupKeranjang = document.getElementById('popup-promo');
 const kotakDaftar = document.getElementById('popup-daftar');
 const teksStatusKeranjang = document.getElementById('popup-status');
@@ -60,6 +93,54 @@ const tombolKosongkan = document.getElementById('popup-kosongkan');
 const tombolPesan = document.getElementById('tombol-pesan');
 // Nomor WhatsApp Rasa Karya (tanpa +62), dipakai untuk link wa.me.
 const NOMOR_WA = '6282333497811';
+
+function muatKeranjangTersimpan() {
+  let isiTersimpan;
+  try {
+    isiTersimpan = localStorage.getItem(KUNCI_KERANJANG);
+  } catch (error) {
+    console.error('Keranjang tidak dapat dibaca dari penyimpanan lokal.', error);
+    return [];
+  }
+
+  if (!isiTersimpan) return [];
+
+  let daftar;
+  try {
+    daftar = JSON.parse(isiTersimpan);
+  } catch (error) {
+    console.error('Data keranjang tersimpan tidak valid.', error);
+    return [];
+  }
+
+  if (!Array.isArray(daftar)) {
+    console.error('Data keranjang tersimpan bukan daftar produk.');
+    return [];
+  }
+
+  const daftarValid = daftar.filter((item) =>
+    item &&
+    typeof item.nama === 'string' &&
+    item.nama.trim() !== '' &&
+    Number.isFinite(item.harga) &&
+    item.harga >= 0 &&
+    Number.isInteger(item.jumlah) &&
+    item.jumlah > 0
+  );
+
+  if (daftarValid.length !== daftar.length) {
+    console.error('Sebagian data keranjang tersimpan tidak valid dan diabaikan.');
+  }
+  return daftarValid;
+}
+
+function simpanKeranjang() {
+  try {
+    localStorage.setItem(KUNCI_KERANJANG, JSON.stringify(daftarKeranjang));
+  } catch (error) {
+    console.error('Keranjang tidak dapat disimpan ke penyimpanan lokal.', error);
+  }
+}
 
 // 14000 menjadi "Rp 14.000" sesuai penulisan harga di halaman.
 function formatRupiah(angka) {
@@ -78,10 +159,12 @@ function tambahItem(nama, harga) {
   for (const item of daftarKeranjang) {
     if (item.nama === nama) {
       item.jumlah += 1;
+      simpanKeranjang();
       return;
     }
   }
   daftarKeranjang.push({ nama: nama, harga: harga, jumlah: 1 });
+  simpanKeranjang();
 }
 
 // Hapus satu baris barang dari keranjang.
@@ -104,6 +187,7 @@ function ubahJumlah(nama, selisih) {
     } else {
       item.jumlah += selisih;
     }
+    simpanKeranjang();
     return;
   }
 }
@@ -111,6 +195,7 @@ function ubahJumlah(nama, selisih) {
 // Kosongkan seluruh keranjang (tombol "Kosongkan Keranjang").
 function kosongkanKeranjang() {
   daftarKeranjang.length = 0;
+  simpanKeranjang();
   perbaruiBadge();
   tampilkanPopupKeranjang();
 }
@@ -197,16 +282,21 @@ function tampilkanPopupKeranjang() {
   if (daftarKeranjang.length === 0) {
     teksStatusKeranjang.textContent = 'Keranjang kamu masih kosong.';
     tombolKosongkan.hidden = true;
-    tombolPesan.hidden = true;
+    if (tombolPesan) {
+      tombolPesan.hidden = true;
+      tombolPesan.removeAttribute('href');
+    }
   } else {
     teksStatusKeranjang.textContent =
       jumlahSemuaItem() + ' produk di keranjangmu:';
     tombolKosongkan.hidden = false;
     // Siapkan link WhatsApp: isi pesan mengikuti keranjang saat itu.
-    tombolPesan.hidden = false;
-    tombolPesan.href =
-      'https://wa.me/' + NOMOR_WA + '?text=' +
-      encodeURIComponent(buatPesanWhatsApp());
+    if (tombolPesan) {
+      tombolPesan.hidden = false;
+      tombolPesan.href =
+        'https://wa.me/' + NOMOR_WA + '?text=' +
+        encodeURIComponent(buatPesanWhatsApp());
+    }
   }
 
   daftarKeranjang.forEach((item) => {
@@ -231,6 +321,8 @@ function tampilkanPopupKeranjang() {
 // Buka pop up keranjang dan pindahkan fokus ke tombol tutup supaya
 // bisa ditutup dengan keyboard.
 function bukaPopupKeranjang() {
+  if (!popupKeranjang) return;
+  popupTerakhirFokus = document.activeElement;
   popupKeranjang.classList.add('active');
   document.body.classList.add('popup-open');
 
@@ -241,6 +333,39 @@ function bukaPopupKeranjang() {
     if (tutup) tutup.focus();
   }, 100);
 }
+
+let popupTerakhirFokus = null;
+
+function tutupPopup(popup) {
+  if (!popup) return;
+  popup.classList.remove('active');
+  if (!document.querySelector('.popup-overlay.active')) {
+    document.body.classList.remove('popup-open');
+  }
+  if (popupTerakhirFokus && popupTerakhirFokus.isConnected) {
+    popupTerakhirFokus.focus();
+  }
+}
+
+document.querySelectorAll('[data-popup-open]').forEach((tombol) => {
+  tombol.addEventListener('click', () => {
+    const popup = document.getElementById(tombol.dataset.popupOpen);
+    if (popup !== popupKeranjang) return;
+    bukaPopupKeranjang();
+  });
+});
+
+document.querySelectorAll('[data-popup-close]').forEach((tombol) => {
+  tombol.addEventListener('click', () => {
+    tutupPopup(tombol.closest('.popup-overlay'));
+  });
+});
+
+document.querySelectorAll('.popup-overlay').forEach((popup) => {
+  popup.addEventListener('click', (event) => {
+    if (event.target === popup) tutupPopup(popup);
+  });
+});
 
 function addToCart(button) {
   const { product } = button.dataset;
@@ -253,9 +378,11 @@ function addToCart(button) {
   perbaruiBadge();
 
   // Restart the CSS acknowledgement: remove the class, force a reflow, re-add.
-  cartCount.classList.remove('bump');
-  void cartCount.offsetWidth;
-  cartCount.classList.add('bump');
+  if (cartCount) {
+    cartCount.classList.remove('bump');
+    void cartCount.offsetWidth;
+    cartCount.classList.add('bump');
+  }
 
   if (card) {
     delete card.dataset.added;
@@ -302,6 +429,7 @@ document.addEventListener('click', (event) => {
 tombolKosongkan?.addEventListener('click', kosongkanKeranjang);
 
 // Isi pop up pertama kali agar tidak kosong saat dibuka lewat ikon keranjang.
+perbaruiBadge();
 if (popupKeranjang && kotakDaftar) tampilkanPopupKeranjang();
 
 // ===== Toggle menu (mobile) =====
@@ -353,7 +481,11 @@ menuButton?.addEventListener('click', toggleMenu);
 
 // Tutup menu dengan Escape, klik di luar header, atau saat layar dilebarkan ke desktop.
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') setMenu(false);
+  if (event.key === 'Escape') {
+    setMenu(false);
+    const popupAktif = document.querySelector('.popup-overlay.active');
+    if (popupAktif) tutupPopup(popupAktif);
+  }
 });
 document.addEventListener('click', (event) => {
   if (!menuButton || !(event.target instanceof Element)) return;
