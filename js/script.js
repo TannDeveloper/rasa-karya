@@ -46,7 +46,7 @@ function showToast(message) {
   }, 2000);
 }
 
-// ===== Keranjang belanja =====
+// Keranjang belanja.
 // Setiap isi keranjang: { nama: "Roti Abon", harga: 7000, jumlah: 1 }.
 // Elemen pop up keranjang hanya ada di collection.html; di halaman lain
 // bernilai null dan kode yang menyentuh pop up otomatis dilewati.
@@ -59,7 +59,7 @@ const tombolKosongkan = document.getElementById('popup-kosongkan');
 // Tombol "Pesan via WhatsApp" berbentuk link <a>, bukan tombol <button>.
 const tombolPesan = document.getElementById('tombol-pesan');
 // Nomor WhatsApp Rasa Karya (tanpa +62), dipakai untuk link wa.me.
-const NOMOR_WA = '628233497811';
+const NOMOR_WA = '6282333497811';
 
 // 14000 menjadi "Rp 14.000" sesuai penulisan harga di halaman.
 function formatRupiah(angka) {
@@ -94,6 +94,20 @@ function hapusItem(nama) {
   }
 }
 
+// Tambah atau kurangi jumlah satu barang. Menekan − saat jumlah 1
+// menghapus barangnya, jadi tidak perlu tombol hapus terpisah.
+function ubahJumlah(nama, selisih) {
+  for (const item of daftarKeranjang) {
+    if (item.nama !== nama) continue;
+    if (item.jumlah + selisih < 1) {
+      hapusItem(nama);
+    } else {
+      item.jumlah += selisih;
+    }
+    return;
+  }
+}
+
 // Kosongkan seluruh keranjang (tombol "Kosongkan Keranjang").
 function kosongkanKeranjang() {
   daftarKeranjang.length = 0;
@@ -125,7 +139,7 @@ function hitungTotal() {
 //   - 1x Roti Sosis (Rp 8.000)
 //   Total: Rp 22.000
 function buatPesanWhatsApp() {
-  let pesan = 'Halo Rasa Karya, saya mau pesan:' + '\n';
+  let pesan = 'Halo, saya mau pesan:' + '\n';
   daftarKeranjang.forEach((item) => {
     pesan +=
       '- ' + item.jumlah + 'x ' + item.nama +
@@ -138,6 +152,39 @@ function buatPesanWhatsApp() {
 // Angka di tombol keranjang.
 function perbaruiBadge() {
   if (cartCount) cartCount.textContent = jumlahSemuaItem();
+}
+
+// Pengatur jumlah satu barang: − angka +. Tombolnya kecil dan bulat,
+// sama seperti tombol lain di pop up.
+function buatPengaturJumlah(item) {
+  const wadah = document.createElement('div');
+  wadah.className = 'popup-item__jumlah';
+
+  const kurang = document.createElement('button');
+  kurang.type = 'button';
+  kurang.className = 'popup-item__tombol';
+  kurang.textContent = '\u2212';
+  kurang.dataset.aksiJumlah = 'kurang';
+  kurang.dataset.nama = item.nama;
+  kurang.setAttribute(
+    'aria-label',
+    item.jumlah === 1 ? 'Hapus ' + item.nama : 'Kurangi jumlah ' + item.nama
+  );
+
+  const angka = document.createElement('span');
+  angka.className = 'popup-item__angka';
+  angka.textContent = item.jumlah;
+
+  const tambah = document.createElement('button');
+  tambah.type = 'button';
+  tambah.className = 'popup-item__tombol';
+  tambah.textContent = '+';
+  tambah.dataset.aksiJumlah = 'tambah';
+  tambah.dataset.nama = item.nama;
+  tambah.setAttribute('aria-label', 'Tambah jumlah ' + item.nama);
+
+  wadah.append(kurang, angka, tambah);
+  return wadah;
 }
 
 // Gambar ulang isi pop up keranjang dari array daftarKeranjang.
@@ -163,26 +210,18 @@ function tampilkanPopupKeranjang() {
   }
 
   daftarKeranjang.forEach((item) => {
-    // Satu baris: "2 × Roti Abon | Rp 14.000 | tombol hapus".
     const baris = document.createElement('div');
     baris.className = 'popup-item';
 
     const nama = document.createElement('span');
     nama.className = 'popup-item__nama';
-    nama.textContent = item.jumlah + ' \u00d7 ' + item.nama;
+    nama.textContent = item.nama;
 
     const harga = document.createElement('span');
     harga.className = 'popup-item__harga';
     harga.textContent = formatRupiah(item.harga * item.jumlah);
 
-    const hapus = document.createElement('button');
-    hapus.type = 'button';
-    hapus.className = 'popup-item__hapus';
-    hapus.textContent = '\u00d7';
-    hapus.setAttribute('aria-label', 'Hapus ' + item.nama + ' dari keranjang');
-    hapus.dataset.nama = item.nama;
-
-    baris.append(nama, harga, hapus);
+    baris.append(nama, harga, buatPengaturJumlah(item));
     kotakDaftar.append(baris);
   });
 
@@ -234,15 +273,29 @@ function addToCart(button) {
   }
 }
 
-// Hapus barang lewat tombol × di dalam pop up. Dipakai delegasi seperti
-// tombol produk, jadi tombol yang baru dibuat tetap berfungsi.
+// Tombol − dan + di dalam pop up. Daftar digambar ulang setiap klik, jadi
+// fokus dipindah ke tombol yang sama agar bisa ditekan berulang dari keyboard.
 document.addEventListener('click', (event) => {
   if (!(event.target instanceof Element)) return;
-  const tombolHapus = event.target.closest('.popup-item__hapus');
-  if (tombolHapus) {
-    hapusItem(tombolHapus.dataset.nama);
-    perbaruiBadge();
-    tampilkanPopupKeranjang();
+  const tombol = event.target.closest('[data-aksi-jumlah]');
+  if (!tombol) return;
+
+  const nama = tombol.dataset.nama;
+  const aksi = tombol.dataset.aksiJumlah;
+  ubahJumlah(nama, aksi === 'tambah' ? 1 : -1);
+  perbaruiBadge();
+  tampilkanPopupKeranjang();
+
+  let tujuan = null;
+  kotakDaftar.querySelectorAll('[data-aksi-jumlah]').forEach((baru) => {
+    if (!tujuan && baru.dataset.nama === nama && baru.dataset.aksiJumlah === aksi) {
+      tujuan = baru;
+    }
+  });
+  if (tujuan) {
+    tujuan.focus();
+  } else {
+    popupKeranjang.querySelector('[data-popup-close]').focus();
   }
 });
 

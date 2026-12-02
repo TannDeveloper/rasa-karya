@@ -245,7 +245,7 @@
 .about-timeline {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 30px;
+  gap: 40px;
   margin: 40px 0 0;
   padding: 25px 0 0;
   list-style: none;
@@ -277,6 +277,16 @@
   background: #fff8f5;
   border: 3px solid var(--orange);
   border-radius: 50%;
+}
+
+.about-timeline li:nth-child(4)::before {
+  content: "";
+  position: absolute;
+  top: -27px;
+  left: 0;
+  width: calc(300% + 80px);
+  height: 1px;
+  background: var(--line);
 }
 
 .about-timeline strong {
@@ -546,6 +556,10 @@
   .timeline-dot {
     top: 3px;
     left: -25px;
+  }
+
+  .about-timeline li:nth-child(4)::before {
+    display: none;
   }
 
   .about-timeline li > b,

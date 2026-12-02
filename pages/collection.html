@@ -111,12 +111,44 @@
 
       <section class="collection-section">
         <h2>Koleksi Roti & Kue</h2>
-        <p
-          id="collection-status"
-          class="collection-status"
-          role="status"
-          aria-live="polite"
-        ></p>
+        <div class="collection-toolbar">
+          <p
+            id="collection-status"
+            class="collection-status"
+            role="status"
+            aria-live="polite"
+          ></p>
+
+          <!-- Tombol pilihan tampilan, hanya muncul di layar HP (lihat collections.css) -->
+          <div
+            class="view-toggle"
+            role="group"
+            aria-label="Pilih tampilan daftar produk"
+          >
+            <button
+              type="button"
+              class="view-toggle__btn is-active"
+              data-tampilan="daftar"
+              aria-pressed="true"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true"
+                >view_agenda</span
+              >
+              Scroll  
+            </button>
+            <button
+              type="button"
+              class="view-toggle__btn"
+              data-tampilan="grid"
+              aria-pressed="false"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true"
+                >grid_view</span
+              >
+              Grid
+            </button>
+          </div>
+        </div>
 
         <div
           id="collection-grid"
@@ -141,9 +173,9 @@
               </div>
               <small>&#128293; Kalori: 240</small>
               <p>
-                Roti lembut dengan isian dan taburan abon gurih khas Rasa Karya.
+                Roti tawar lembut berkualitas tinggi untuk sarapan keluarga.
               </p>
-              <button type="button" data-product="Roti Abon">
+              <button type="button" data-product="Roti Tawar Original">
                 Tambah ke Keranjang
               </button>
             </div>
@@ -969,8 +1001,8 @@
           <b>Tautan Cepat</b>
           <a href="../index.html#beranda">Beranda</a>
           <a href="about.html">Tentang Kami</a>
-          <a href="product.html">Katalog Roti</a>
-          <a href="partnership.html">Kemitraan</a>
+          <a href="product.html">Produk &amp; Pemesanan</a>
+          <a href="partnership.html">Kontak</a>
         </div>
         <div>
           <b>Jadwal Pangbang & Toko</b>

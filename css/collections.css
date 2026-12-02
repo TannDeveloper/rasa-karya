@@ -95,12 +95,69 @@
 .collection-card.is-hidden {
   display: none;
 }
-.collection-status {
+/* ---------- baris di atas grid: keterangan jumlah produk + tombol tampilan ---------- */
+.collection-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 12px;
   margin: 0 0 18px;
+}
+.collection-status {
+  margin: 0;
   color: #746555;
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.2px;
+}
+
+/* Tombol pilihan tampilan: 1 per baris atau grid 2 kolom.
+   Hanya tampil di layar HP (lihat blok <= 560px di bawah), karena di layar
+   lebar grid sudah otomatis berkolom. Bentuknya kotak bersudut kecil, bukan
+   pil seperti tombol filter: ini pengatur tampilan, bukan pilihan kategori. */
+.view-toggle {
+  display: none;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  background: #fff;
+  border: 1px solid #a8927c; /* ~3:1 terhadap putih, batas kontrol tetap terbaca */
+  border-radius: 30px;
+}
+.view-toggle__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  color: #6b5a4a;
+  background: transparent;
+  border: 0;
+  border-radius: 30px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.view-toggle__btn .material-symbols-outlined {
+  font-size: 18px;
+}
+.view-toggle__btn:hover {
+  color: var(--brown);
+}
+.view-toggle__btn:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+.view-toggle__btn.is-active {
+  color: #fff;
+  background: var(--brown);
 }
 .collection-card {
   display: flex;
@@ -291,7 +348,7 @@
 .btn:hover { background: var(--brown); }
 .btn:focus-visible { outline: 3px solid #d9a86c; outline-offset: 2px; }
 
-/* ===== POP UP KERANJANG ===== */
+/* Pop up keranjang */
 
 /* Latar gelap di belakang pop up */
 .popup-overlay {
@@ -381,7 +438,6 @@ a.btn {
 }
 .btn-outline:hover { background: rgba(122, 74, 43, .1); }
 
-/* Daftar barang di dalam pop up keranjang (diisi lewat js/script.js) */
 .popup-daftar {
   display: grid;
   gap: 10px;
@@ -389,43 +445,59 @@ a.btn {
   max-height: 42vh;
   overflow-y: auto;
 }
+/* Nama dan harga menumpuk di kiri, pengatur jumlah di kanan. */
 .popup-item {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "nama jumlah"
+    "harga jumlah";
   align-items: center;
-  gap: 12px;
-  min-height: 44px;
-  padding: 6px 8px 6px 14px;
+  column-gap: 10px;
+  min-height: 56px;
+  padding: 8px 8px 8px 14px;
   background: #fff;
   border: 1px solid var(--line);
   border-radius: 12px;
 }
 .popup-item__nama {
-  flex: 1;
-  min-width: 0;
+  grid-area: nama;
   font-weight: 600;
   color: var(--ink);
   overflow-wrap: anywhere;
 }
 .popup-item__harga {
+  grid-area: harga;
+  font-size: .92rem;
   font-weight: 700;
   color: var(--brown);
-  white-space: nowrap;
 }
-/* Tombol "hapus" tiap baris: lingkaran × 44px seperti tombol lain di halaman */
-.popup-item__hapus {
-  flex: 0 0 auto;
-  width: 44px;
-  height: 44px;
+.popup-item__jumlah {
+  grid-area: jumlah;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.popup-item__tombol {
+  width: 36px;
+  height: 36px;
   border: 0;
   border-radius: 50%;
   background: transparent;
-  font-size: 1.4rem;
+  font-size: 1.25rem;
   line-height: 1;
   color: var(--brown);
   cursor: pointer;
 }
-.popup-item__hapus:hover { background: rgba(122, 74, 43, .12); }
-.popup-item__hapus:focus-visible { outline: 3px solid #d9a86c; }
+.popup-item__tombol:hover { background: rgba(122, 74, 43, .12); }
+.popup-item__tombol:focus-visible { outline: 3px solid #d9a86c; }
+.popup-item__angka {
+  min-width: 22px;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
 
 /* Baris total di bawah daftar */
 .popup .popup-total {
@@ -444,6 +516,7 @@ body.popup-open { overflow: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
   .popup-overlay, .popup { transition: none; }
+  .view-toggle__btn { transition: none; }
 }
 
 /* =====================================================================
@@ -541,6 +614,55 @@ body.popup-open { overflow: hidden; }
     gap: 16px;
   }
 
+  /* Tombol tampilan hanya muncul di HP, rata kanan di bawah keterangan jumlah. */
+  .view-toggle {
+    display: inline-flex;
+    margin-left: auto;
+  }
+
+  /* Mode grid: 2 kolom, kartu diringkas supaya tetap enak dibaca. */
+  .collection-grid.is-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .collection-grid.is-grid .collection-card__media {
+    aspect-ratio: 1 / 1;
+  }
+  .collection-grid.is-grid .collection-card__content {
+    padding: 10px 10px 12px;
+  }
+  .collection-grid.is-grid .collection-card__heading {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  .collection-grid.is-grid .collection-card h3 {
+    font-size: 14px;
+    line-height: 1.3;
+  }
+  .collection-grid.is-grid .collection-card strong {
+    font-size: 14px;
+  }
+  .collection-grid.is-grid .collection-card small {
+    margin-top: 4px;
+    font-size: 10px;
+  }
+  .collection-grid.is-grid .collection-card p {
+    display: none;
+  }
+  .collection-grid.is-grid .collection-card button {
+    min-height: auto;
+    padding: 8px 6px;
+    font-size: 9.5px;
+    line-height: 1.25;
+  }
+  .collection-grid.is-grid .collection-card__tag {
+    top: 8px;
+    left: 8px;
+    padding: 3px 8px;
+    font-size: 9px;
+  }
+
   /* Kartu produk */
   .collection-card__media {
     height: auto;
@@ -552,6 +674,7 @@ body.popup-open { overflow: hidden; }
   }
   .collection-card__content {
     padding: 16px 16px 18px;
+    gap: 6px;
   }
   .collection-card h3 {
     font-size: 19px;
@@ -609,8 +732,12 @@ body.popup-open { overflow: hidden; }
     max-height: 36vh;
   }
   .popup-item {
-    gap: 8px;
+    column-gap: 8px;
     padding-left: 12px;
+  }
+  .popup-item__tombol {
+    width: 44px;
+    height: 44px;
   }
   .popup-actions {
     flex-direction: column;

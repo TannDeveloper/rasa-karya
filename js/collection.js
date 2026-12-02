@@ -136,6 +136,27 @@ tombolFilter.forEach((tombol) => {
   });
 });
 
+// ---------- Tombol tampilan: 1 per baris atau grid 2 kolom ----------
+// Tombolnya hanya muncul di layar HP (diatur di collections.css). Pilihan ini
+// tidak disimpan: setiap halaman dibuka, tampilan kembali "1 per baris".
+const gridProduk = document.getElementById('collection-grid');
+const tombolTampilan = document.querySelectorAll('.view-toggle__btn');
+
+function pakaiTampilan(nama) {
+  // Kelas "is-grid" inilah yang mengubah grid jadi 2 kolom di HP.
+  gridProduk.classList.toggle('is-grid', nama === 'grid');
+
+  tombolTampilan.forEach((tombol) => {
+    const aktif = tombol.dataset.tampilan === nama;
+    tombol.classList.toggle('is-active', aktif);
+    tombol.setAttribute('aria-pressed', aktif ? 'true' : 'false');
+  });
+}
+
+tombolTampilan.forEach((tombol) => {
+  tombol.addEventListener('click', () => pakaiTampilan(tombol.dataset.tampilan));
+});
+
 // Tampilan awal.
 perbaruiTampilan();
 
