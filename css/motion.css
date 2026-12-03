@@ -35,6 +35,22 @@
   transform: none;
 }
 
+/* Footer tidak ikut scroll-reveal (lihat js/reveal.js): jam toko + kontak harus
+   selalu terbaca. Aturan ini jaring pengaman kalau masih ada sisa class .reveal
+   dari JS/cache lama. */
+.footer .reveal,
+.footer .reveal--right {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+/* Di layar sempit geser horizontal bikin kartu full-width lewat tepi layar
+   (.map-card jadi +8px overflow). Mobile cukup fade + naik. */
+@media (max-width: 900px) {
+  .reveal--right { transform: translate3d(0, var(--rise), 0); }
+}
+
 /* ---------- entrance (above the fold, runs once on load) ---------- */
 .site-header > .brand,
 .site-header > nav,

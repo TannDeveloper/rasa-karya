@@ -29,8 +29,7 @@
     '.sidebar-contact',
     '.partner-logos-grid > *',
     '.info-card',
-    '.map-card',
-    '.footer-grid > *'
+    '.map-card'
   ];
 
   var RIGHT = ['.story img', '.about-origin-photo', '.about-facilities-photo', '.map-card'];
@@ -50,33 +49,68 @@
   });
 
   var observerFired = false;
+  var pending = [];
+
+  function inView(el) {
+    var box = el.getBoundingClientRect();
+    return box.top < window.innerHeight * 0.9 && box.bottom > 0;
+  }
+
+  function show(el) {
+    el.classList.add('is-visible');
+    observer.unobserve(el);
+  }
+
+  // Reveal whatever is on screen right now, drop it from the pending list.
+  function revealInView() {
+    for (var i = pending.length - 1; i >= 0; i--) {
+      if (inView(pending[i])) {
+        show(pending[i]);
+        pending.splice(i, 1);
+      }
+    }
+  }
 
   var observer = new IntersectionObserver(
     function (entries) {
       observerFired = true;
       entries.forEach(function (entry) {
         if (!entry.isIntersecting) return;
-        entry.target.classList.add('is-visible');
-        observer.unobserve(entry.target);
+        show(entry.target);
+        var i = pending.indexOf(entry.target);
+        if (i !== -1) pending.splice(i, 1);
       });
     },
     { rootMargin: '0px 0px -10% 0px', threshold: 0.01 }
   );
 
-  var pending = [];
   targets.forEach(function (el) {
     // Anything already on screen at load shows immediately, no hidden flash.
-    var box = el.getBoundingClientRect();
-    if (box.top < window.innerHeight * 0.9 && box.bottom > 0) {
-      el.classList.add('is-visible');
+    if (inView(el)) {
+      show(el);
     } else {
       observer.observe(el);
       pending.push(el);
     }
   });
 
-  // Safety net: if the observer never reports a single entry (starved frame in
-  // a hidden tab, print, snapshot tooling) nothing would ever appear. Only then
+  // Fallback sweep. Di HP (momentum scroll, tab di-throttle, in-app browser)
+  // callback observer kadang baru jalan setelah scroll benar-benar berhenti;
+  // tanpa sweep ini konten bisa tertahan opacity 0. Cek ulang sekali per frame.
+  var ticking = false;
+  function onScroll() {
+    if (ticking || !pending.length) return;
+    ticking = true;
+    window.requestAnimationFrame(function () {
+      ticking = false;
+      revealInView();
+    });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll, { passive: true });
+
+  // Safety net: if the observer never reports a single entry (dead observer,
+  // hidden tab, print, snapshot tooling) nothing would ever appear. Only then
   // reveal everything; a healthy observer keeps the staggered scroll entrance.
   window.addEventListener('beforeprint', function () {
     pending.forEach(function (el) { el.classList.add('is-visible'); });
@@ -84,6 +118,9 @@
   window.setTimeout(function () {
     if (!observerFired) {
       pending.forEach(function (el) { el.classList.add('is-visible'); });
+      pending = [];
+    } else {
+      revealInView();
     }
   }, 1200);
 })();
